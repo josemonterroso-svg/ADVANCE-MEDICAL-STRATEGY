@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#17365d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Advance Visits">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADVANCE MEDICAL STRATEGY</title>
+
+<style>
+:root {
+    --primary: #17365d;
+    --secondary: #0f6b78;
+    --background: #f1f5f9;
+    --white: #ffffff;
+    --text: #1e293b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+}
+
+header {
+    background: var(--primary);
+    color: white;
+    padding: 22px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 25px;
+}
+
+header p {
+    margin: 8px 0 0;
+    font-size: 14px;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 15px;
+    background: white;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+button {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 8px;
+    background: var(--secondary);
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+button:hover {
+    background: var(--primary);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid #60a5fa;
+    outline-offset: 2px;
+}
+
+main {
+    max-width: 1200px;
+    margin: auto;
+    padding: 20px;
+}
+
+section {
+    display: none;
+}
+
+section.active {
+    display: block;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 6px #00000012;
+}
+
+.card h3 {
+    margin-top: 0;
+}
+
+.number {
+    font-size: 34px;
+    font-weight: bold;
+    color: var(--secondary);
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 12px;
+    margin-top: 6px;
+    margin-bottom: 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 15px;
+    background: white;
+    color: var(--text);
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 15px;
+}
+
+.record {
+    padding: 15px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.record:last-child {
+    border-bottom: none;
+}
+
+.record strong {
+    color: var(--primary);
+}
+
+.small {
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.6;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #e0f2fe;
+    color: #075985;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.notice {
+    background: #ecfdf5;
+    color: #166534;
+    padding: 12px;
+    border-radius: 8px;
+    margin: 12px 0;
+}
+
+.warning {
+    background: #fffbeb;
+    color: #92400e;
+    padding: 12px;
+    border-radius: 8px;
+    margin: 12px 0;
+}
+
+#doctorList {
+    max-height: 650px;
+    overflow-y: auto;
+}
+
+@media (max-width: 600px) {
+    header h1 {
+        font-size: 20px;
+    }
+
+    main {
+        padding: 12px;
+    }
+
+    nav button {
+        flex: 1;
+    }
+
+    .card {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>ADVANCE MEDICAL STRATEGY</h1>
+    <p>Corporación Advance | Gestión de visitas médicas</p>
+</header>
+
+<nav>
+    <button type="button" onclick="showSection('dashboard')">
+        🏠 Inicio
+    </button>
+
+    <button type="button" onclick="showSection('doctors')">
+        👨‍⚕️ Médicos
+    </button>
+
+    <button type="button" onclick="showSection('newVisit')">
+        📝 Nueva visita
+    </button>
+
+    <button type="button" onclick="showSection('history')">
+        📋 Historial
+    </button>
+</nav>
+
+<main>
+
+<!-- PANEL PRINCIPAL -->
+
+<section id="dashboard" class="active">
+
+    <h2>Panel principal</h2>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Médicos registrados</h3>
+            <div class="number" id="totalDoctors">0</div>
+        </div>
+
+        <div class="card">
+            <h3>Visitas realizadas</h3>
+            <div class="number" id="totalVisits">0</div>
+        </div>
+
+        <div class="card">
+            <h3>Seguimientos pendientes</h3>
+            <div class="number" id="pendingVisits">0</div>
+        </div>
+
+    </div>
+
+    <div class="card">
+        <h3>Acciones rápidas</h3>
+
+        <div class="toolbar">
+            <button type="button" onclick="showSection('newVisit')">
+                + Registrar visita
+            </button>
+
+            <button type="button" onclick="showSection('doctors')">
+                Buscar médico
+            </button>
+        </div>
+
+        <p class="small">
+            Consulta el directorio, registra tus visitas
+            y organiza los próximos seguimientos.
+        </p>
+    </div>
+
+</section>
+
+<!-- DIRECTORIO MÉDICO -->
+
+<section id="doctors">
+
+    <h2>Directorio médico</h2>
+
+    <div class="card">
+
+        <h3>Importar panel médico</h3>
+
+        <p class="small">
+            Selecciona el archivo CSV exportado desde la hoja
+            MEDICOS PRIVADOS de tu panel Excel.
+        </p>
+
+        <label for="csvFile">Archivo CSV</label>
+
+        <input
+            type="file"
+            id="csvFile"
+            accept=".csv,text/csv"
+        >
+
+        <button type="button" onclick="alert('El botón funciona'); importarMedicos();">
+            📂 Importar médicos desde CSV
+        </button>
+
+        <p id="importStatus" class="small" aria-live="polite"></p>
+
+        <div class="warning">
+            Importar un nuevo CSV reemplazará el directorio
+            médico anterior. Las visitas registradas se conservarán.
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h3>Buscar médicos</h3>
+
+        <label for="doctorSearch">
+            Nombre, clínica, especialidad o ubicación
+        </label>
+
+        <input
+            type="search"
+            id="doctorSearch"
+            placeholder="Buscar médico..."
+            oninput="renderDoctors()"
+        >
+
+        <p id="doctorCount" class="small"></p>
+
+        <div id="doctorList"></div>
+
+    </div>
+
+</section>
+
+<!-- NUEVA VISITA -->
+
+<!-- NUEVA VISITA -->
+
+<section id="newVisit">
+
+    <h2>📝 Registrar visita médica</h2>
+
+    <form id="visitForm" class="card">
+
+        <!-- 1. INFORMACIÓN GENERAL -->
+
+        <h3>01. Información general</h3>
+
+        <div class="form-grid">
+
+            <div>
+                <label for="date">Fecha de visita *</label>
+                <input type="date" id="date" required>
+            </div>
+
+            <div>
+                <label for="visitTime">Hora de visita</label>
+                <input type="time" id="visitTime">
+            </div>
+
+            <div>
+                <label for="seller">Representante *</label>
+                <input
+                    type="text"
+                    id="seller"
+                    placeholder="Nombre del vendedor"
+                    required
+                >
+            </div>
+
+            <div>
+                <label for="doctorSelect">Seleccionar médico *</label>
+
+                <select id="doctorSelect" required>
+                    <option value="">Selecciona un médico</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="doctorName">Nombre del médico</label>
+                <input type="text" id="doctorName" readonly>
+            </div>
+
+            <div>
+                <label for="clinic">Clínica u hospital</label>
+                <input type="text" id="clinic" readonly>
+            </div>
+
+            <div>
+                <label for="specialty">Especialidad</label>
+                <input type="text" id="specialty" readonly>
+            </div>
+
+        </div>
+
+        <hr>
+
+        <!-- 2. OBJETIVO DE LA VISITA -->
+
+        <h3>02. Objetivo de la visita</h3>
+
+        <div class="form-grid">
+
+            <div>
+                <label for="visitType">Tipo de visita</label>
+
+                <select id="visitType">
+                    <option>Primera visita</option>
+                    <option>Seguimiento</option>
+                    <option>Presentación comercial</option>
+                    <option>Demostración de equipo</option>
+                    <option>Seguimiento de cotización</option>
+                    <option>Posventa</option>
+                    <option>Capacitación</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="objectiveResult">¿Se logró el objetivo?</label>
+
+                <select id="objectiveResult">
+                    <option>Sí</option>
+                    <option>Parcialmente</option>
+                    <option>No</option>
+                    <option>Pendiente</option>
+                </select>
+            </div>
+
+        </div>
+
+        <label for="objective">Objetivo específico</label>
+
+        <textarea
+            id="objective"
+            rows="3"
+            placeholder="Describe el objetivo de la visita"
+        ></textarea>
+
+        <hr>
+
+        <!-- 3. PRODUCTOS PRESENTADOS -->
+
+        <h3>03. Productos presentados</h3>
+
+        <div class="form-grid">
+
+            <div>
+                <label for="product">Marca</label>
+
+                <select id="product">
+                    <option>MEDIWORKS</option>
+                    <option>BAUSCH + LOMB</option>
+                    <option>TOPCON</option>
+                    <option>SUPORE</option>
+                    <option>MEDA</option>
+                    <option>IOVUE</option>
+                    <option>OTRA</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="productModel">Equipo o producto específico</label>
+
+                <input
+                    type="text"
+                    id="productModel"
+                    placeholder="Ej. SCANSYS TA517"
+                >
+            </div>
+
+            <div>
+                <label for="interest">Nivel de interés</label>
+
+                <select id="interest">
+                    <option>Por determinar</option>
+                    <option>Alto</option>
+                    <option>Medio</option>
+                    <option>Bajo</option>
+                    <option>Sin interés</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="opportunity">Oportunidad comercial</label>
+
+                <select id="opportunity">
+                    <option>Sin definir</option>
+                    <option>Solicita información</option>
+                    <option>Solicita cotización</option>
+                    <option>Solicita demostración</option>
+                    <option>En negociación</option>
+                    <option>Venta concretada</option>
+                </select>
+            </div>
+
+        </div>
+
+        <hr>
+
+        <!-- 4. RESULTADO DE LA VISITA -->
+
+        <h3>04. Resultado de la visita</h3>
+
+        <label for="needs">Necesidades identificadas</label>
+
+        <textarea
+            id="needs"
+            rows="3"
+            placeholder="¿Qué necesita el médico o su clínica?"
+        ></textarea>
+
+        <label for="notes">Comentarios y observaciones</label>
+
+        <textarea
+            id="notes"
+            rows="4"
+            placeholder="Resumen de la conversación"
+        ></textarea>
+
+        <label for="objections">Objeciones o dificultades</label>
+
+        <textarea
+            id="objections"
+            rows="3"
+            placeholder="Presupuesto, disponibilidad u otras observaciones"
+        ></textarea>
+
+        <hr>
+
+        <!-- 5. SEGUIMIENTO -->
+
+        <h3>05. Próximo seguimiento</h3>
+
+        <div class="form-grid">
+
+            <div>
+                <label for="nextAction">Próxima acción</label>
+
+                <select id="nextAction">
+                    <option value="">Sin definir</option>
+                    <option>Enviar información</option>
+                    <option>Enviar cotización</option>
+                    <option>Programar demostración</option>
+                    <option>Llamar al médico</option>
+                    <option>Programar nueva visita</option>
+                    <option>Seguimiento posventa</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="followUp">Fecha de seguimiento</label>
+                <input type="date" id="followUp">
+            </div>
+
+            <div>
+                <label for="priority">Prioridad</label>
+
+                <select id="priority">
+                    <option>Media</option>
+                    <option>Alta</option>
+                    <option>Baja</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="followUpStatus">Estado</label>
+
+                <select id="followUpStatus">
+                    <option>Pendiente</option>
+                    <option>En proceso</option>
+                    <option>Completado</option>
+                </select>
+            </div>
+
+        </div>
+
+        <button type="submit">
+            💾 Guardar visita médica
+        </button>
+
+    </form>
+
+</section>
+
+<!-- HISTORIAL -->
+
+<section id="history">
+
+    <h2>Historial de visitas</h2>
+
+    <div class="card">
+        <div id="historyList"></div>
+    </div>
+
+</section>
+
+</main>
+
+<script>
+"use strict";
+
+// ========================================
+// ALMACENAMIENTO LOCAL
+// ========================================
+
+const STORAGE_VISITS = "advance_visits_v1";
+const STORAGE_DOCTORS = "advance_medicos";
+
+function leerAlmacenamiento(clave) {
+    try {
+        const datos = JSON.parse(
+            localStorage.getItem(clave) || "[]"
+        );
+
+        return Array.isArray(datos) ? datos : [];
+    } catch (error) {
+        console.error("Error al leer datos:", error);
+        return [];
+    }
+}
+
+let visits = leerAlmacenamiento(STORAGE_VISITS);
+let medicosImportados = leerAlmacenamiento(STORAGE_DOCTORS);
+
+// ========================================
+// UTILIDADES
+// ========================================
+
+function normalizar(texto) {
+    return String(texto || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+}
+
+function fechaLocal() {
+    const fecha = new Date();
+
+    const anio = fecha.getFullYear();
+    const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+    const dia = String(fecha.getDate()).padStart(2, "0");
+
+    return `${anio}-${mes}-${dia}`;
+}
+
+function crearElemento(etiqueta, texto, clase = "") {
+    const elemento = document.createElement(etiqueta);
+
+    elemento.textContent = texto || "";
+
+    if (clase) {
+        elemento.className = clase;
+    }
+
+    return elemento;
+}
+
+function getDoctors() {
+    return medicosImportados.map((medico, index) => ({
+        ...medico,
+        id: medico.id || String(index + 1),
+        name: medico.nombre || "",
+        clinic: medico.clinica || "",
+        specialty: medico.especialidad || ""
+    }));
+}
+
+// ========================================
+// NAVEGACIÓN
+// ========================================
+
+function showSection(sectionId) {
+    document.querySelectorAll("main section")
+        .forEach(section => {
+            section.classList.remove("active");
+        });
+
+    document.getElementById(sectionId)
+        .classList.add("active");
+
+    updateDashboard();
+    renderDoctors();
+    renderHistory();
+    actualizarSelectorMedicos();
+}
+
+// ========================================
+// PANEL PRINCIPAL
+// ========================================
+
+function updateDashboard() {
+    document.getElementById("totalDoctors")
+        .textContent = getDoctors().length;
+
+    document.getElementById("totalVisits")
+        .textContent = visits.length;
+
+    const hoy = fechaLocal();
+
+    const pendientes = visits.filter(visit =>
+        visit.followUp &&
+        visit.followUp >= hoy
+    ).length;
+
+    document.getElementById("pendingVisits")
+        .textContent = pendientes;
+}
+
+// ========================================
+// LECTOR CSV
+// ========================================
+
+function detectarSeparador(texto) {
+    const candidatos = [",", ";", "\t"];
+    const lineas = texto.split(/\r?\n/);
+
+    const linea = lineas.find(linea =>
+        normalizar(linea).includes("nombres") &&
+        normalizar(linea).includes("apellidos")
+    ) || lineas[0] || "";
+
+    const contar = separador => {
+        let cantidad = 0;
+        let entreComillas = false;
+
+        for (let i = 0; i < linea.length; i++) {
+            if (linea[i] === '"') {
+                if (entreComillas && linea[i + 1] === '"') {
+                    i++;
+                } else {
+                    entreComillas = !entreComillas;
+                }
+            } else if (!entreComillas && linea[i] === separador) {
+                cantidad++;
+            }
+        }
+
+        return cantidad;
+    };
+
+    return candidatos.sort((a, b) => contar(b) - contar(a))[0];
+}
+
+function parseCSV(texto, separador) {
+    const filas = [];
+    let fila = [];
+    let campo = "";
+    let entreComillas = false;
+
+    texto = texto.replace(/^\uFEFF/, "");
+
+    for (let i = 0; i < texto.length; i++) {
+        const caracter = texto[i];
+
+        if (caracter === '"') {
+            if (entreComillas && texto[i + 1] === '"') {
+                campo += '"';
+                i++;
+            } else {
+                entreComillas = !entreComillas;
+            }
+        } else if (!entreComillas && caracter === separador) {
+            fila.push(campo);
+            campo = "";
+        } else if (
+            !entreComillas &&
+            (caracter === "\n" || caracter === "\r")
+        ) {
+            if (caracter === "\r" && texto[i + 1] === "\n") {
+                i++;
+            }
+
+            fila.push(campo);
+            filas.push(fila);
+
+            fila = [];
+            campo = "";
+        } else {
+            campo += caracter;
+        }
+    }
+
+    if (entreComillas) {
+        throw new Error(
+            "El archivo CSV contiene comillas sin cerrar."
+        );
+    }
+
+    if (campo !== "" || fila.length > 0) {
+        fila.push(campo);
+        filas.push(fila);
+    }
+
+    return filas;
+}
+
+// ========================================
+// IMPORTACIÓN DE MÉDICOS
+// ========================================
+
+function importarMedicos() {
+    const input = document.getElementById("csvFile");
+    const archivo = input.files[0];
+
+    if (!archivo) {
+        alert("Selecciona primero un archivo CSV.");
+        return;
+    }
+
+    const lector = new FileReader();
+
+    lector.onload = function(evento) {
+        try {
+            const texto = evento.target.result;
+            const separador = detectarSeparador(texto);
+            const filas = parseCSV(texto, separador);
+
+            const encabezado = filas.findIndex(fila =>
+                fila.some(celda =>
+                    normalizar(celda) === "nombres"
+                ) &&
+                fila.some(celda =>
+                    normalizar(celda) === "apellidos"
+                )
+            );
+
+            if (encabezado === -1) {
+                throw new Error(
+                    "No se encontraron las columnas NOMBRES y APELLIDOS."
+                );
+            }
+
+            const columnas = filas[encabezado]
+                .map(celda => normalizar(celda));
+
+            const indice = nombre =>
+                columnas.indexOf(normalizar(nombre));
+
+            const valor = (fila, nombre) => {
+                const posicion = indice(nombre);
+
+                if (posicion < 0) {
+                    return "";
+                }
+
+                return String(fila[posicion] || "").trim();
+            };
+
+            const medicos = filas
+                .slice(encabezado + 1)
+                .filter(fila => valor(fila, "NOMBRES"))
+                .map((fila, index) => ({
+                    id: valor(fila, "No.") || String(index + 1),
+
+                    nombre: (
+                        valor(fila, "NOMBRES") + " " +
+                        valor(fila, "APELLIDOS")
+                    ).trim(),
+
+                    clinica: valor(fila, "NOMBRE DE CLINICA"),
+                    especialidad: valor(fila, "ESPECIALIDAD"),
+                    direccion: valor(fila, "DIRECCION"),
+                    departamento: valor(fila, "DEPARTAMENTO"),
+                    municipio: valor(fila, "MUNICIPIO"),
+                    zona: valor(fila, "ZONA"),
+                    telefono: valor(fila, "TEL CLINICA"),
+                    celular: valor(fila, "CELULAR DOCTOR"),
+                    correo: valor(fila, "E mail"),
+                    horario: valor(fila, "HORARIO PARA VISITAR"),
+                    representante: valor(fila, "REPRESENTANTE"),
+                    estado: valor(fila, "COLOR")
+                }));
+
+            if (medicos.length === 0) {
+                throw new Error(
+                    "El archivo no contiene médicos válidos."
+                );
+            }
+
+            localStorage.setItem(
+                STORAGE_DOCTORS,
+                JSON.stringify(medicos)
+            );
+
+            medicosImportados = medicos;
+
+            document.getElementById("importStatus")
+                .textContent =
+                `Se importaron ${medicos.length} médicos correctamente.`;
+
+            updateDashboard();
+            renderDoctors();
+            actualizarSelectorMedicos();
+
+            alert(
+                `Importación completada: ${medicos.length} médicos.`
+            );
+
+        } catch (error) {
+            console.error(error);
+
+            document.getElementById("importStatus")
+                .textContent = "Error: " + error.message;
+
+            alert("No se pudo importar: " + error.message);
+        }
+    };
+
+    lector.onerror = function() {
+        alert("No se pudo leer el archivo seleccionado.");
+    };
+
+    lector.readAsText(archivo, "UTF-8");
+}
+
+// ========================================
+// DIRECTORIO MÉDICO
+// ========================================
+
+function renderDoctors() {
+    const busqueda = normalizar(
+        document.getElementById("doctorSearch").value
+    );
+
+    const contenedor = document.getElementById("doctorList");
+    contenedor.replaceChildren();
+
+    const medicos = getDoctors().filter(medico => {
+        const contenido = [
+            medico.name,
+            medico.clinic,
+            medico.specialty,
+            medico.departamento,
+            medico.municipio,
+            medico.zona
+        ].join(" ");
+
+        return normalizar(contenido).includes(busqueda);
+    });
+
+    document.getElementById("doctorCount")
+        .textContent =
+        `${medicos.length} médicos encontrados`;
+
+    if (medicos.length === 0) {
+        contenedor.textContent =
+            "No se encontraron médicos. Importa tu panel CSV.";
+        return;
+    }
+
+    medicos.forEach(medico => {
+        const registro = crearElemento("div", "", "record");
+
+        const nombre = crearElemento(
+            "strong",
+            medico.name
+        );
+
+        const detalle = crearElemento(
+            "p",
+            `${medico.clinic} | ${medico.specialty}`,
+            "small"
+        );
+
+        const ubicacion = crearElemento(
+            "p",
+            [
+                medico.direccion,
+                medico.municipio,
+                medico.departamento
+            ].filter(Boolean).join(", "),
+            "small"
+        );
+
+        const contacto = crearElemento(
+            "p",
+            [
+                medico.telefono
+                    ? "Tel: " + medico.telefono
+                    : "",
+                medico.celular
+                    ? "Cel: " + medico.celular
+                    : ""
+            ].filter(Boolean).join(" | "),
+            "small"
+        );
+
+        const boton = crearElemento(
+            "button",
+            "Registrar visita"
+        );
+
+        boton.type = "button";
+
+        boton.addEventListener("click", () => {
+            showSection("newVisit");
+
+            const selector = document.getElementById(
+                "doctorSelect"
+            );
+
+            selector.value = String(medico.id);
+            completarMedico();
+        });
+
+        registro.append(
+            nombre,
+            detalle,
+            ubicacion,
+            contacto,
+            boton
+        );
+
+        contenedor.appendChild(registro);
+    });
+}
+
+// ========================================
+// SELECTOR Y AUTOCOMPLETADO
+// ========================================
+
+function actualizarSelectorMedicos() {
+    const selector = document.getElementById("doctorSelect");
+    const valorAnterior = selector.value;
+
+    selector.replaceChildren();
+
+    const opcionInicial = document.createElement("option");
+    opcionInicial.value = "";
+    opcionInicial.textContent = "Selecciona un médico";
+
+    selector.appendChild(opcionInicial);
+
+    getDoctors()
+        .sort((a, b) => a.name.localeCompare(b.name, "es"))
+        .forEach(medico => {
+            const opcion = document.createElement("option");
+
+            opcion.value = String(medico.id);
+            opcion.textContent =
+                `${medico.name} | ${medico.clinic}`;
+
+            selector.appendChild(opcion);
+        });
+
+    if ([...selector.options].some(
+        opcion => opcion.value === valorAnterior
+    )) {
+        selector.value = valorAnterior;
+    }
+}
+
+function completarMedico() {
+    const id = document.getElementById("doctorSelect").value;
+
+    const medico = getDoctors().find(
+        medico => String(medico.id) === id
+    );
+
+    document.getElementById("doctorName").value =
+        medico ? medico.name : "";
+
+    document.getElementById("clinic").value =
+        medico ? medico.clinic : "";
+
+    document.getElementById("specialty").value =
+        medico ? medico.specialty : "";
+}
+
+document.getElementById("doctorSelect")
+    .addEventListener("change", completarMedico);
+
+// ========================================
+// REGISTRAR VISITAS
+// ========================================
+document.getElementById("visitForm")
+    .addEventListener("submit", function(evento) {
+
+        evento.preventDefault();
+
+        const obtener = id =>
+            document.getElementById(id).value.trim();
+
+        const medicoId = obtener("doctorSelect");
+
+        if (!medicoId) {
+            alert("Selecciona un médico.");
+            return;
+        }
+
+        const visita = {
+            id: crypto.randomUUID
+                ? crypto.randomUUID()
+                : String(Date.now()),
+
+            doctorId: medicoId,
+
+            date: obtener("date"),
+            visitTime: obtener("visitTime"),
+            seller: obtener("seller"),
+
+            doctorName: obtener("doctorName"),
+            clinic: obtener("clinic"),
+            specialty: obtener("specialty"),
+
+            visitType: obtener("visitType"),
+            objectiveResult: obtener("objectiveResult"),
+            objective: obtener("objective"),
+
+            product: obtener("product"),
+            productModel: obtener("productModel"),
+            interest: obtener("interest"),
+            opportunity: obtener("opportunity"),
+
+            needs: obtener("needs"),
+            notes: obtener("notes"),
+            objections: obtener("objections"),
+
+            nextAction: obtener("nextAction"),
+            followUp: obtener("followUp"),
+            priority: obtener("priority"),
+            followUpStatus: obtener("followUpStatus")
+        };
+
+        const nuevasVisitas = [...visits, visita];
+
+        try {
+            localStorage.setItem(
+                STORAGE_VISITS,
+                JSON.stringify(nuevasVisitas)
+            );
+
+            visits = nuevasVisitas;
+
+            alert("Visita médica guardada correctamente.");
+
+            this.reset();
+
+            document.getElementById("date").value =
+                fechaLocal();
+
+            showSection("history");
+
+        } catch (error) {
+            console.error(error);
+            alert("No se pudo guardar la visita.");
+        }
+    });
+
+// ========================================
+// HISTORIAL
+// ========================================
+
+function renderHistory() {
+    const contenedor = document.getElementById("historyList");
+    contenedor.replaceChildren();
+
+    if (visits.length === 0) {
+        contenedor.textContent =
+            "Todavía no hay visitas registradas.";
+        return;
+    }
+
+    [...visits].reverse().forEach(visita => {
+        const registro = crearElemento("div", "", "record");
+
+        const nombre = crearElemento(
+            "strong",
+            visita.doctorName
+        );
+
+        const detalle = crearElemento(
+            "p",
+            `${visita.date} | ${visita.seller} | ${visita.product}`,
+            "small"
+        );
+
+        const tipo = crearElemento(
+            "p",
+            `Tipo: ${visita.visitType} | Interés: ${visita.interest}`,
+            "small"
+        );
+
+        const observaciones = crearElemento(
+            "p",
+            visita.notes || "Sin observaciones."
+        );
+
+        const accion = crearElemento(
+            "p",
+            "Próxima acción: " +
+            (visita.nextAction || "Sin definir"),
+            "small"
+        );
+
+        const seguimiento = crearElemento(
+            "p",
+            "Seguimiento: " +
+            (visita.followUp || "No programado"),
+            "small"
+        );
+
+        registro.append(
+            nombre,
+            detalle,
+            tipo,
+            observaciones,
+            accion,
+            seguimiento
+        );
+
+        contenedor.appendChild(registro);
+    });
+}
+
+// ========================================
+// INICIALIZACIÓN
+// ========================================
+
+updateDashboard();
+renderDoctors();
+renderHistory();
+actualizarSelectorMedicos();
+
+</script>
+
+<!-- REGISTRO DE LA PWA -->
+
+<script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker
+            .register("./service-worker.js")
+            .then(() => {
+                console.log("PWA registrada correctamente");
+            })
+            .catch(error => {
+                console.error("Error PWA:", error);
+            });
+    });
+}
+</script>
+
+</body>
+</html>
