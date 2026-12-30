@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#17365d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Advance Visits">
-<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./LOGO_192.png">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ADVANCE MEDICAL STRATEGY</title>
@@ -216,6 +216,11 @@ label {
         padding: 15px;
     }
 }
+
+/* Oculta la app hasta comprobar la sesión */
+body {
+    visibility: hidden;
+}
 </style>
 </head>
 
@@ -241,6 +246,10 @@ label {
 
     <button type="button" onclick="showSection('history')">
         📋 Historial
+    </button>
+
+    <button type="button" id="btnSalir">
+        🚪 Cerrar sesión
     </button>
 </nav>
 
@@ -315,7 +324,7 @@ label {
             accept=".csv,text/csv"
         >
 
-        <button type="button" onclick="alert('El botón funciona'); importarMedicos();">
+        <button type="button" onclick="importarMedicos();">
             📂 Importar médicos desde CSV
         </button>
 
@@ -350,8 +359,6 @@ label {
     </div>
 
 </section>
-
-<!-- NUEVA VISITA -->
 
 <!-- NUEVA VISITA -->
 
@@ -1242,6 +1249,64 @@ renderDoctors();
 renderHistory();
 actualizarSelectorMedicos();
 
+</script>
+
+<!-- CONTROL DE SESIÓN -->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+(async function protegerPagina() {
+
+    const irAlLogin = () => location.replace("./login-prueba.html");
+
+    const avisar = texto => {
+        document.body.textContent = texto;
+        document.body.style.visibility = "visible";
+    };
+
+    if (!window.supabase) {
+        avisar("No se pudo cargar la conexión. Revisa tu internet y recarga.");
+        return;
+    }
+
+    const cliente = window.supabase.createClient(
+        "https://zhlpjerujjkuevpbtbzq.supabase.co",
+        "sb_publishable_XpNkzUkwoq_U530rfn9viQ_HCWZ2OwR"
+    );
+
+    const { data: { session } } = await cliente.auth.getSession();
+
+    if (!session) {
+        irAlLogin();
+        return;
+    }
+
+    const { data: perfil, error } = await cliente
+        .from("PROFILES")
+        .select("NOMBRE, ROL, ACTIVO")
+        .eq("ID", session.user.id)
+        .maybeSingle();
+
+    if (error) {
+        avisar("No se pudo verificar tu acceso. Revisa tu internet y recarga.");
+        return;
+    }
+
+    if (!perfil || String(perfil.ACTIVO) !== "true") {
+        await cliente.auth.signOut();
+        irAlLogin();
+        return;
+    }
+
+    document.getElementById("btnSalir")
+        .addEventListener("click", async () => {
+            await cliente.auth.signOut();
+            irAlLogin();
+        });
+
+    document.body.style.visibility = "visible";
+})();
 </script>
 
 <!-- REGISTRO DE LA PWA -->

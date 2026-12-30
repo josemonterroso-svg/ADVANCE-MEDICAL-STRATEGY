@@ -192,7 +192,7 @@ async function verificarAcceso(usuario) {
         .eq("ID", usuario.id)
         .single();
 
-    if (error || !perfil || perfil.ACTIVO !== "true") {
+    if (error || !perfil || String(perfil.ACTIVO) !== "true") {
 
         await cliente.auth.signOut();
 
@@ -206,7 +206,7 @@ async function verificarAcceso(usuario) {
         return;
     }
 
-    mostrarUsuario(usuario, perfil);
+    location.replace("./index.html");
 }
 
 document.getElementById("loginForm")
