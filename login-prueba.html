@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Advance Medical Visits - Login</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.login {
+    background: white;
+    padding: 30px;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 4px 15px #00000015;
+}
+
+h1 {
+    color: #17365d;
+    font-size: 25px;
+    text-align: center;
+}
+
+p {
+    text-align: center;
+    color: #64748b;
+}
+
+label {
+    display: block;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    margin-top: 7px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 20px;
+    background: #0f6b78;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#mensaje {
+    margin-top: 15px;
+    text-align: center;
+    font-weight: bold;
+}
+
+#panelUsuario {
+    display: none;
+}
+
+#datosUsuario {
+    overflow-wrap: anywhere;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login">
+
+    <h1>ADVANCE MEDICAL VISITS</h1>
+    <p>Corporación Advance</p>
+
+    <div id="panelLogin">
+
+        <form id="loginForm">
+
+            <label for="correo">Correo electrónico</label>
+            <input
+                type="email"
+                id="correo"
+                required
+                autocomplete="username"
+            >
+
+            <label for="password">Contraseña</label>
+            <input
+                type="password"
+                id="password"
+                required
+                autocomplete="current-password"
+            >
+
+            <button type="submit" id="btnLogin">
+                Iniciar sesión
+            </button>
+
+        </form>
+
+    </div>
+
+    <div id="panelUsuario">
+
+        <h3>Sesión iniciada correctamente</h3>
+
+        <p id="datosUsuario"></p>
+
+        <button type="button" id="btnSalir">
+            Cerrar sesión
+        </button>
+
+    </div>
+
+    <p id="mensaje" role="status" aria-live="polite"></p>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+// CONFIGURACIÓN DE SUPABASE
+// Sustituye únicamente los dos valores siguientes.
+
+const SUPABASE_URL = "https://zhlpjerujjkuevpbtbzq.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_XpNkzUkwoq_U530rfn9viQ_HCWZ2OwR";
+
+const cliente = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const mensaje = document.getElementById("mensaje");
+const panelLogin = document.getElementById("panelLogin");
+const panelUsuario = document.getElementById("panelUsuario");
+const datosUsuario = document.getElementById("datosUsuario");
+const btnLogin = document.getElementById("btnLogin");
+
+function mostrarUsuario(usuario, perfil) {
+
+    panelLogin.style.display = "none";
+    panelUsuario.style.display = "block";
+
+    datosUsuario.textContent =
+        "Usuario: " + usuario.email +
+        " | Nombre: " + perfil.NOMBRE +
+        " | Rol: " + perfil.ROL;
+
+    mensaje.textContent = "Acceso autorizado.";
+    mensaje.style.color = "green";
+}
+
+function mostrarLogin() {
+
+    panelLogin.style.display = "block";
+    panelUsuario.style.display = "none";
+
+    datosUsuario.textContent = "";
+}
+
+async function verificarAcceso(usuario) {
+
+    const { data: perfil, error } = await cliente
+        .from("PROFILES")
+        .select("NOMBRE, ROL, ACTIVO")
+        .eq("ID", usuario.id)
+        .single();
+
+    if (error || !perfil || perfil.ACTIVO !== "true") {
+
+        await cliente.auth.signOut();
+
+        mostrarLogin();
+
+        mensaje.textContent =
+            "Usuario sin perfil activo o sin autorización.";
+
+        mensaje.style.color = "red";
+
+        return;
+    }
+
+    mostrarUsuario(usuario, perfil);
+}
+
+document.getElementById("loginForm")
+    .addEventListener("submit", async function(evento) {
+
+        evento.preventDefault();
+
+        btnLogin.disabled = true;
+        mensaje.textContent = "Comprobando credenciales...";
+
+        try {
+
+            const correo =
+                document.getElementById("correo").value.trim();
+
+            const password =
+                document.getElementById("password").value;
+
+            const { data, error } =
+                await cliente.auth.signInWithPassword({
+                    email: correo,
+                    password: password
+                });
+
+            if (error) {
+                throw error;
+            }
+
+            document.getElementById("password").value = "";
+
+            await verificarAcceso(data.user);
+
+        } catch (error) {
+
+            mensaje.textContent =
+                "No se pudo iniciar sesión: " + error.message;
+
+            mensaje.style.color = "red";
+
+        } finally {
+
+            btnLogin.disabled = false;
+
+        }
+    });
+
+document.getElementById("btnSalir")
+    .addEventListener("click", async function() {
+
+        await cliente.auth.signOut();
+
+        mostrarLogin();
+
+        mensaje.textContent = "Sesión cerrada.";
+        mensaje.style.color = "#64748b";
+    });
+
+async function comprobarSesion() {
+
+    const { data, error } = await cliente.auth.getUser();
+
+    if (!error && data.user) {
+        await verificarAcceso(data.user);
+    } else {
+        mostrarLogin();
+    }
+}
+
+comprobarSesion();
+
+</script>
+
+</body>
+</html>
